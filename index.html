@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc Nghiệm: Chẩn Đoán Thai Nghén</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f8ff; /* Alice Blue - a light, clean color */
+            position: relative;
+        }
+        .watermark {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            font-size: 2rem;
+            font-weight: 700;
+            color: rgba(0, 122, 255, 0.08);
+            transform: rotate(-30deg);
+            pointer-events: none;
+            z-index: 1000;
+            user-select: none;
+        }
+        .quiz-option input[type="radio"]:checked + label {
+            background-color: #007aff; /* Bright Blue */
+            color: white;
+            border-color: #007aff;
+            box-shadow: 0 4px 10px rgba(0, 122, 255, 0.3);
+        }
+        .quiz-option label {
+            transition: all 0.2s ease-in-out;
+        }
+        .correct-answer {
+            background-color: #d1fae5 !important; /* Green 100 */
+            border-left: 5px solid #10b981; /* Green 500 */
+        }
+        .wrong-answer {
+            background-color: #fee2e2 !important; /* Red 100 */
+            border-left: 5px solid #ef4444; /* Red 500 */
+        }
+        .selected-user-answer {
+             border: 2px solid #3b82f6; /* Blue 500 */
+        }
+        .header-icon {
+            display: inline-block;
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-15px);
+            }
+            60% {
+                transform: translateY(-7px);
+            }
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div class="watermark">TEAMDRCAT</div>
+
+    <div class="container mx-auto p-4 md:p-8 max-w-4xl">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-blue-600">
+                <span class="header-icon">🩺</span> ÔN TẬP CÙNG TEAMDRCAT
+            </h1>
+            <p class="text-gray-500 mt-2">Bài trắc nghiệm: Chẩn Đoán Thai Nghén</p>
+        </header>
+
+        <main id="quiz-container" class="space-y-6">
+            <!-- Questions will be injected here by JavaScript -->
+        </main>
+
+        <div id="controls" class="text-center mt-10">
+            <button id="submit-btn" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:bg-blue-700 transition-all transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-blue-300">Nộp bài</button>
+        </div>
+
+        <div id="result-container" class="hidden mt-10">
+            <div class="bg-white p-8 rounded-xl shadow-2xl text-center">
+                <h2 class="text-3xl font-bold text-gray-800">Kết quả</h2>
+                <p id="score" class="text-2xl mt-4 font-semibold text-blue-600"></p>
+                <p id="feedback" class="text-lg mt-2 text-gray-600"></p>
+                <button id="retry-btn" class="mt-8 bg-green-600 text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:bg-green-700 transition-all transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-green-300">Làm lại</button>
+            </div>
+            <div id="review-container" class="mt-8 space-y-4">
+                <h3 class="text-2xl font-bold text-center mb-6">Xem lại bài làm</h3>
+                <!-- Review questions will be injected here -->
+            </div>
+        </div>
+
+        <footer class="text-center mt-12 text-gray-500">
+            <p class="font-bold">DỮ LIỆU ĐƯỢC BIÊN SOẠN VÀ TỔNG HỢP BỞI TEAMDRCAT</p>
+        </footer>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Dấu hiệu nào không phải là dấu hiệu chắc chắn có thai:",
+                options: ["Nghe được tim thai.", "Người khám sờ được cử động thai.", "Xét nghiệm thử thai dương tính.", "Siêu âm thấy thai.", "Tất cả các câu trên đều đúng."],
+                answer: 2,
+                explanation: "Xét nghiệm thử thai (hCG) dương tính chỉ là dấu hiệu hướng tới có thai, không phải chắc chắn, vì có thể dương tính giả trong một số bệnh lý khác (thai trứng, ung thư...). Các dấu hiệu như nghe được tim thai, sờ được cử động thai, và thấy thai trên siêu âm là các dấu hiệu chắc chắn."
+            },
+            {
+                question: "Triệu chứng nào sau đây không thường gặp trong 3 tháng đầu thai kỳ:",
+                options: ["Mệt mỏi.", "Tiểu nhiều lần.", "Căng vú.", "Nôn, mửa (ói).", "Đau lưng."],
+                answer: 4,
+                explanation: "Đau lưng thường gặp hơn ở các giai đoạn sau của thai kỳ khi tử cung lớn hơn và trọng tâm cơ thể thay đổi. Các triệu chứng còn lại rất phổ biến trong 3 tháng đầu."
+            },
+            {
+                question: "Dấu hiệu hướng tới có thai, chọn câu SAI:",
+                options: ["Trễ kinh.", "Nôn ói.", "Niêm mạc âm đạo sậm màu.", "Thân tử cung to và mềm hơn.", "Rối loạn tiết niệu."],
+                answer: 3,
+                explanation: "Thân tử cung to và mềm hơn (dấu hiệu Hegar) là một dấu hiệu chắc chắn hơn, thường được phát hiện khi khám, không phải là dấu hiệu hướng tới ban đầu mà người phụ nữ tự nhận thấy."
+            },
+            {
+                question: "Trong ba tháng đầu thai kỳ, phương pháp nào giúp chẩn đoán tuổi thai chính xác nhất:",
+                options: ["Dựa vào kinh chót.", "Khám âm đạo xác định độ lớn tử cung.", "Đo BCTC.", "Siêu âm.", "X quang."],
+                answer: 3,
+                explanation: "Siêu âm, đặc biệt là đo chiều dài đầu mông (CRL), là phương pháp chính xác nhất để xác định tuổi thai trong 3 tháng đầu."
+            },
+            {
+                question: "Trong các phương pháp chẩn đoán thai, phương pháp nào sau đây nên hạn chế sử dụng:",
+                options: ["Siêu âm.", "X quang.", "Tìm cử động thai.", "Nghe tim thai.", "Xét nghiệm β hCG máu."],
+                answer: 1,
+                explanation: "X quang sử dụng tia X có thể gây hại cho sự phát triển của thai nhi, vì vậy nó nên được hạn chế tối đa, đặc biệt là trong 3 tháng đầu."
+            },
+            {
+                question: "Trên siêu âm, có thể thấy hoạt động của tim thai từ thời gian nào?",
+                options: ["10 ngày sau thụ thai", "4 tuần vô kinh", "7 tuần vô kinh", "10 tuần vô kinh", "13 tuần vô kinh"],
+                answer: 2,
+                explanation: "Hoạt động tim thai thường có thể được phát hiện trên siêu âm qua ngã âm đạo vào khoảng 6-7 tuần vô kinh."
+            },
+            {
+                question: "Dấu hiệu Noble để đánh giá sự thay đổi ở phần nào của tử cung khi có thai:",
+                options: ["Cổ tử cung", "Mật độ tử cung", "Eo tử cung", "Thân tử cung"],
+                answer: 3,
+                explanation: "Dấu hiệu Noble dương tính khi khám qua ngã âm đạo, cảm nhận được thân tử cung to tròn và mềm, lấp đầy túi cùng bên."
+            },
+            {
+                question: "Trong các phản ứng thử thai, phản ứng nào hiện nay được sử dụng nhiều nhất:",
+                options: ["Phản ứng Galli-Manini", "Phản ứng miễn dịch", "Phản ứng miễn dịch phóng xạ", "Phản ứng Friedman-Brouha", "Không có phản ứng nào kể trên"],
+                answer: 1,
+                explanation: "Các que thử thai nhanh và xét nghiệm tại bệnh viện hiện nay đều dựa trên nguyên lý của phản ứng miễn dịch để phát hiện hormone hCG."
+            },
+            {
+                question: "Triệu chứng cơ năng có giá trị nhất để chẩn đoán thai nghén < 20 tuần:",
+                options: ["Người mệt mỏi", "Mất kinh ở phụ nữ có tiền sử kinh nguyệt đều", "Căng vú", "Buồn nôn, nôn"],
+                answer: 1,
+                explanation: "Mất kinh (trễ kinh) ở một phụ nữ khỏe mạnh, trong độ tuổi sinh sản và có kinh nguyệt đều đặn là dấu hiệu gợi ý có thai sớm và đáng tin cậy nhất."
+            },
+            {
+                question: "Phương tiện nào thường được sử dụng nhất để đo chiều cao tử cung:",
+                options: ["Thước dây", "Compa Baudelocque", "Các khoát ngón tay", "Tất cả các câu đều đúng"],
+                answer: 0,
+                explanation: "Thước dây là dụng cụ đơn giản và phổ biến nhất được sử dụng để đo khoảng cách từ bờ trên xương vệ đến đáy tử cung."
+            },
+            {
+                question: "Để dự kiến tuổi thai và ngày sinh, người ta thường dựa vào mốc:",
+                options: ["Ngày có kinh cuối cùng", "Ngày đầu của kỳ kinh cuối", "Ngày ra máu giữa kỳ của kỳ kinh cuối", "Người mẹ cảm nhận được cử động của thai"],
+                answer: 1,
+                explanation: "Quy tắc Naegele để tính ngày dự sinh dựa vào ngày đầu tiên của kỳ kinh cuối cùng (LMP)."
+            },
+            {
+                question: "Khi người phụ nữ có thai, hạt Montgomery sẽ xuất hiện ở vị trí:",
+                options: ["Trên núm vú", "Trên quầng vú", "Trên bầu vú", "Trên cổ và ngực"],
+                answer: 1,
+                explanation: "Hạt Montgomery là các tuyến bã nhờn nhỏ nổi lên trên quầng vú, có tác dụng bôi trơn và bảo vệ quầng vú trong thai kỳ."
+            },
+            {
+                question: "Khi người phụ nữ có thai, trên bầu vú thường xuất hiện:",
+                options: ["Hạt Montgomery", "Vết thay đổi sắc tố có màu nâu", "Lưới tĩnh mạch Haller", "Lưới động mạch Haller"],
+                answer: 2,
+                explanation: "Lưới tĩnh mạch Haller là hệ thống tĩnh mạch nổi rõ dưới da vùng vú do sự gia tăng tưới máu đến vú khi mang thai."
+            },
+            {
+                question: "Hình thể của tử cung có thai trong 3 tháng đầu là:",
+                options: ["Hình cầu", "Hình trám", "Hình trứng", "Không nhất định"],
+                answer: 0,
+                explanation: "Trong 3 tháng đầu, tử cung to ra nhưng vẫn giữ hình dạng gần như hình cầu, sau đó mới dài ra thành hình trứng."
+            },
+            {
+                question: "Với ống nghe thường của sản khoa, ta có thể nghe rõ tim thai khi tuổi thai:",
+                options: ["14-16 tuần", "20-22 tuần", "28-30 tuần", "34-36 tuần"],
+                answer: 1,
+                explanation: "Tim thai thường có thể nghe được bằng ống nghe gỗ (Pinard) hoặc ống nghe thường từ khoảng 20-22 tuần."
+            },
+            {
+                question: "Vị trí trứng thường làm tổ ở:",
+                options: ["Mặt trước đáy tử cung", "Mặt sau vùng đáy tử cung", "Sừng phải tử cung", "Mặt sau eo tử cung"],
+                answer: 1,
+                explanation: "Vị trí làm tổ thuận lợi và phổ biến nhất của trứng đã thụ tinh là ở mặt sau vùng đáy tử cung."
+            },
+            {
+                question: "Ngày đầu của kỳ kinh cuối cùng là ngày 30-6-2005, ngày sinh dự đoán là:",
+                options: ["23-3-2006", "7-4-2006", "17-4-2006", "24-4-2006"],
+                answer: 1,
+                explanation: "Áp dụng quy tắc Naegele: Ngày + 7, Tháng - 3. (30+7)=37 -> ngày 7 của tháng sau. (6-3)=3 -> tháng 3 + 1 tháng = tháng 4. Năm + 1. Kết quả: 7/4/2006."
+            },
+            {
+                question: "Dấu hiệu chủ quan nào của người phụ nữ khỏe mạnh bình thường, kinh nguyệt đều hướng thầy thuốc nghĩ tới có thai:",
+                options: ["Thèm chua, nôn ói", "Chậm kinh 2 tuần", "Vú to và đau", "Rối loạn tiểu tiện"],
+                answer: 1,
+                explanation: "Chậm kinh là dấu hiệu sớm và quan trọng nhất để nghi ngờ có thai ở phụ nữ có chu kỳ kinh nguyệt đều."
+            },
+            {
+                question: "Trong khi mang thai vú của thai phụ tiết ra sữa non, thời điểm bắt đầu có thể vắt ra được khi tuổi thai:",
+                options: ["8 - 10 tuần", "12 - 14 tuần", "16 - 18 tuần", "37 - 38 tuần"],
+                answer: 2,
+                explanation: "Sữa non bắt đầu được tạo ra từ khoảng tuần 16-18 của thai kỳ và có thể vắt ra được, dù lượng rất ít."
+            },
+            {
+                question: "Cách đo bề cao tử cung đúng là:",
+                options: ["Đo từ trên xương vệ đến đáy tử cung", "Đo từ điểm giữa bờ trên xương vệ đến điểm giữa đáy tử cung", "Đo từ điểm giữa bờ trên xương vệ đến điểm giữa bờ trên đáy tử cung", "Đo từ bờ trên xương vệ đến bờ dưới đáy tử cung"],
+                answer: 1,
+                explanation: "Cách đo chuẩn xác là dùng thước dây đo từ điểm giữa bờ trên xương vệ đến điểm cao nhất của đáy tử cung."
+            },
+            {
+                question: "Khi có thai, bình thường mỗi tháng chiều cao tử cung tăng được:",
+                options: ["01 cm", "02 cm", "03 cm", "04 cm"],
+                answer: 3,
+                explanation: "Sau 3 tháng đầu, chiều cao tử cung trung bình tăng khoảng 4cm mỗi tháng, tương ứng với số tháng mang thai nhân 4."
+            },
+            {
+                question: "Bộ phận sinh dục ngoài của thai nhi được nhận rõ qua siêu âm khi tuổi thai:",
+                options: ["12 tuần", "16 tuần", "20 tuần", "24 tuần"],
+                answer: 1,
+                explanation: "Giới tính thai nhi có thể được xác định tương đối rõ qua siêu âm từ tuần thứ 16, tuy nhiên độ chính xác cao hơn ở các tuần sau."
+            },
+            {
+                question: "Xét nghiệm xác định sự có mặt của hormon nào sau đây có thể giúp chẩn đoán có thai:",
+                options: ["Estriol", "Lactogen nhau", "Prognanediol", "hCG"],
+                answer: 3,
+                explanation: "hCG (Human Chorionic Gonadotropin) là hormone đặc hiệu do nhau thai tiết ra, là cơ sở của các xét nghiệm thử thai."
+            },
+            {
+                question: "Triệu chứng nào sau đây không thuộc nhóm triệu chứng nghén của thai kỳ:",
+                options: ["Tăng tiết nước bọt", "Buồn nôn và ói mửa", "Đau bụng từng cơn", "Thèm các món ăn lạ"],
+                answer: 2,
+                explanation: "Đau bụng từng cơn là một dấu hiệu bất thường, có thể cảnh báo dọa sảy thai hoặc các vấn đề khác, không phải là triệu chứng nghén thông thường."
+            },
+            {
+                question: "Một phụ nữ trong độ tuổi sinh đẻ , thử test hCG nước tiểu (+) có thể chẩn đoán chắc chắn là có thai:",
+                options: ["Đúng", "Sai"],
+                answer: 1,
+                explanation: "Sai. Test hCG dương tính chỉ là dấu hiệu hướng tới có thai. Cần có các dấu hiệu chắc chắn khác như siêu âm thấy túi thai."
+            },
+            {
+                question: "Khi khám một phụ nữ nếu có dấu hiệu Noble và Hegar, có thể khẳng định người đó có thai:",
+                options: ["Đúng", "Sai"],
+                answer: 0,
+                explanation: "Đúng. Đây là các dấu hiệu thực thể có giá trị cao, khi kết hợp với nhau có thể giúp bác sĩ khẳng định có thai."
+            },
+            {
+                question: "Hình ảnh siêu âm của phôi thai bắt đầu thấy rõ từ khoảng:",
+                options: ["5 tuần vô kinh", "7 tuần vô kinh", "9 tuần vô kinh", "10 tuần vô kinh", "12 tuần vô kinh"],
+                answer: 1,
+                explanation: "Phôi thai và hoạt động tim thai thường được quan sát rõ trên siêu âm từ tuần thứ 7 của thai kỳ."
+            },
+            {
+                question: "Siêu âm có thể giúp chẩn đoán giới tính thai nhi sớm nhất từ thời điểm:",
+                options: ["Từ tuần lễ thứ 11", "Từ tuần lễ thứ 16", "Từ tuần lễ thứ 20", "Từ tuần lễ thứ 24", "Từ tuần lễ thứ 32"],
+                answer: 1,
+                explanation: "Giới tính thai nhi có thể bắt đầu được xác định qua siêu âm từ tuần 16, nhưng rõ ràng hơn ở tuần 20."
+            },
+            {
+                question: "Tất cả các câu về siêu âm sản khoa sau đây đều đúng, NGOẠI TRỪ:",
+                options: ["Là một phương pháp vô hại, hữu hiệu, thay thế hoàn toàn được X quang", "Là phương pháp tốt nhất để chẩn đoán nhau tiền đạo", "Trong suốt thai kỳ, lý tưởng nhất là phải được siêu âm ít nhất 3 lần", "Giá trị các hình ảnh, số đo thu được tùy thuộc kinh nghiệm của người đọc", "Ở từng thời điểm của thai kỳ, siêu âm có những chỉ định và giới hạn riêng"],
+                answer: 0,
+                explanation: "Siêu âm là phương pháp an toàn và hữu ích nhưng không thể thay thế hoàn toàn X quang trong mọi trường hợp, mặc dù trong sản khoa X quang rất hạn chế sử dụng."
+            },
+            {
+                question: "Trước tuần lễ thứ 30 của thai kỳ, tốc độ tăng trưởng trung bình của đường kính lưỡng đỉnh thai nhi là bao nhiêu?",
+                options: ["2mm mỗi tuần", "4mm mỗi tuần", "2mm mỗi tháng", "4mm mỗi tháng", "6mm mỗi tháng"],
+                answer: 1,
+                explanation: "Trong giai đoạn tam cá nguyệt thứ hai và đầu tam cá nguyệt thứ ba, đường kính lưỡng đỉnh (BPD) của thai nhi tăng trưởng khá ổn định, khoảng 3-4mm mỗi tuần."
+            },
+            {
+                question: "Qua siêu âm, có thể phát hiện được bất thường nào của dây rốn?",
+                options: ["Bất thường về mạch máu rốn", "Dây rốn thắt nút", "Dây rốn to", "Dây rốn quấn cổ", "Tất cả các câu đều đúng"],
+                answer: 4,
+                explanation: "Siêu âm, đặc biệt là siêu âm Doppler màu, có thể giúp phát hiện nhiều bất thường của dây rốn như dây rốn 1 động mạch, thắt nút, quấn cổ..."
+            },
+            {
+                question: "Khi đường kính thai nhi đo được từ bao nhiêu mm trở lên mới có thể nghĩ đến não úng thủy (đối với thai gần ngày sinh)?",
+                options: ["90mm", "100mm", "110mm", "120mm", "130mm"],
+                answer: 2,
+                explanation: "Não úng thủy được nghi ngờ khi đường kính lưỡng đỉnh (BPD) vượt quá ngưỡng bình thường, thường là trên 110mm ở thai đủ tháng, kèm theo các dấu hiệu khác như dãn não thất."
+            },
+            {
+                question: "Trong 3 tháng đầu thai kỳ phương pháp nào sau đây giúp xác định tuổi thai chính xác nhất?",
+                options: ["Dựa vào ngày đầu của kỳ kinh cuối cùng.", "Khám âm đạo xác định độ lớn của tử cung.", "Đo chiều cao tử cung trên xương vệ.", "Đo kích thước túi thai bằng Siêu âm.", "X - quang."],
+                answer: 3,
+                explanation: "Trong giai đoạn sớm, đo kích thước túi thai và sau đó là chiều dài đầu mông (CRL) bằng siêu âm là phương pháp chính xác nhất."
+            },
+            {
+                question: "Kết quả của phản ứng miễn dịch thử thai có thể bị ảnh hưởng bởi:",
+                options: ["Hồng cầu ,Hb", "Protêin", "Các bệnh lý miễn dịch", "Phản ứng chéo với β HCG", "Tất cả các câu đều đúng"],
+                answer: 4,
+                explanation: "Nhiều yếu tố có thể ảnh hưởng đến kết quả test hCG như protein niệu, các bệnh lý và đặc biệt là phản ứng chéo với các phân tử tương tự hCG."
+            },
+            {
+                question: "Khi nghe, đếm nhịp tim thai, cần bắt mạch quay để phân biệt với mạch mẹ vì:",
+                options: ["Nhịp tim thai chậm hơn mạch quay", "Nhịp tim thai nhanh hơn mạch quay", "Nhịp tim thai trùng với mạch quay", "Tất cả đều sai"],
+                answer: 1,
+                explanation: "Nhịp tim thai bình thường (120-160 lần/phút) nhanh hơn đáng kể so với nhịp mạch của mẹ (60-100 lần/phút), giúp tránh nhầm lẫn với tiếng động mạch chủ bụng của mẹ."
+            },
+            {
+                question: "Khám thai nhằm mục đích:",
+                options: ["Xác định tuổi thai", "Xác định thai bình thường hay thai bệnh lý", "Xác định các dấu hiệu phát triển bình thường của thai", "Tất cả đều đúng"],
+                answer: 3,
+                explanation: "Khám thai là một quá trình toàn diện nhằm theo dõi sức khỏe của cả mẹ và bé, bao gồm tất cả các mục đích nêu trên."
+            },
+            {
+                question: "Nếu chậm kinh 5 ngày mà siêu âm không thấy túi ối, có thể đặt vấn đề:",
+                options: ["Chắc chắn không có thai", "Có thai nhưng siêu âm chưa thấy túi ối", "Thai nằm ngoài buồng tử cung", "Phối hợp định lượng hCG và siêu âm lại sau"],
+                answer: 3,
+                explanation: "Đây là cách xử trí đúng đắn nhất. Có thể thai còn quá nhỏ chưa thấy trên siêu âm, hoặc là thai ngoài tử cung. Định lượng β-hCG và siêu âm lại sau vài ngày sẽ giúp chẩn đoán phân biệt."
+            },
+            {
+                question: "Chọn cách xử trí đúng nhất khi có chậm kinh kèm theo cảm giác buồn nôn:",
+                options: ["Chắc chắn có thai và tư vấn bảo vệ sức khoẻ", "Tư vấn dùng thuốc cảm cúm thông thường", "Xét nghiệm để phát hiện hCG rồi tư vấn theo kết quả xét nghiệm", "Cho uống thuốc chống nôn"],
+                answer: 2,
+                explanation: "Bước đầu tiên và quan trọng nhất là xác định chắc chắn có thai hay không bằng xét nghiệm hCG trước khi đưa ra bất kỳ tư vấn hay điều trị nào."
+            },
+            {
+                question: "Chọn câu sai khi chẩn đoán tuổi thai dựa vào số đo bề cao tử cung có thể bị sai lệch vì:",
+                options: ["Tư thế của tử cung ngả sau", "Thành bụng quá dày", "Bàng quang đầy nước tiểu", "Thai máy ( cử động ) nhiều"],
+                answer: 3,
+                explanation: "Các yếu tố như tử cung ngả sau, thành bụng dày, đa ối, đa thai, bàng quang đầy... đều có thể làm sai lệch kết quả đo bề cao tử cung. Thai máy nhiều không ảnh hưởng đến số đo."
+            },
+            {
+                question: "Tìm dấu hiệu Noble bằng cách:",
+                options: ["Cả 2 tay nắn ngoài thành bụng vùng hạ vị", "Quan sát đánh giá nút nhầy cổ tử cung", "Một tay trong âm đạo kết hợp một tay ngoài thành bụng", "Tay trong âm đạo chạm vào eo tử cung"],
+                answer: 2,
+                explanation: "Dấu hiệu Noble được thực hiện bằng cách khám hai tay, một tay đặt trong túi cùng bên âm đạo và tay kia đặt trên thành bụng để cảm nhận sự thay đổi của thân tử cung."
+            },
+            {
+                question: "Trong 3 tháng đầu của thời kỳ thai nghén, siêu âm giúp chẩn đoán, NGOẠI TRỪ:",
+                options: ["Thai trong tử cung: đơn hoặc đa thai", "Dọa sảy thai", "Rau tiền đạo", "Dị dạng thai nhi"],
+                answer: 2,
+                explanation: "Rau tiền đạo chỉ được chẩn đoán xác định ở giai đoạn sau của thai kỳ, thường là sau 28 tuần. Trong 3 tháng đầu, vị trí bám của rau chưa ổn định."
+            },
+            {
+                question: "Có thể khám thấy được hiện tượng bập bềnh của thai nhi khi tuổi thai:",
+                options: ["14 - 16 tuần", "17 - 19 tuần", "20 - 23 tuần", "24 tuần"],
+                answer: 3,
+                explanation: "Dấu hiệu chạm thai hay bập bềnh thai có thể khám được từ khoảng tuần 24, khi lượng nước ối đủ nhiều và thai đã đủ lớn để có thể di chuyển khi có tác động từ bên ngoài."
+            },
+            {
+                question: "Điểm cốt hóa ở đầu trên xương chày của thai nhi bắt đầu xuất hiện vào tuần thứ bao nhiêu của thai kỳ:",
+                options: ["Tuần 28", "Tuần 32", "Tuần 36", "Tuần 38"],
+                answer: 3,
+                explanation: "Sự xuất hiện của điểm cốt hóa đầu trên xương chày (điểm Beclard) vào tuần 38 là một dấu hiệu cho thấy thai đã trưởng thành."
+            },
+            {
+                question: "Khi mang thai các vùng da ở cơ quan sinh dục, vú, mặt của thai phụ có những vết nám đậm bắt đầu xuất hiện vào:",
+                options: ["Tháng thứ 2 của thai kỳ", "Tháng thứ 3 của thai kỳ", "Tháng thứ 4 của thai kỳ", "Tháng thứ 5 của thai kỳ"],
+                answer: 0,
+                explanation: "Sự thay đổi sắc tố da, như nám da (mặt nạ thai kỳ), quầng vú sẫm màu... thường bắt đầu xuất hiện khá sớm từ tháng thứ 2 do ảnh hưởng của nội tiết tố."
+            },
+            {
+                question: "Siêu âm trong 3 tháng đầu thai kỳ nhằm những mục đích sau đây, NGOẠI TRỪ:",
+                options: ["Chẩn đoán thai sống hay chết", "Chẩn đoán thai trong tử cung hay ngoài tử cung", "Chẩn đoán một thai hay đa thai", "Chẩn đoán giới tính của thai", "Chẩn đoán tuổi thai"],
+                answer: 3,
+                explanation: "Chẩn đoán giới tính trong 3 tháng đầu là quá sớm và không phải là mục tiêu chính của siêu âm ở giai đoạn này. Các mục tiêu khác đều rất quan trọng."
+            },
+            {
+                question: "Trong 3 tháng đầu thai kỳ, khi túi thai đo được từ bao nhiêu mm mà không thấy phôi thai thì nghĩ đến thai đã chết và tiêu đi?",
+                options: ["12 mm", "16 mm", "25 mm", "45 mm", "52 mm"],
+                answer: 2,
+                explanation: "Theo nhiều tiêu chuẩn, khi đường kính trung bình túi thai (MSD) đạt 25mm mà không thấy phôi thai bên trong trên siêu âm qua ngã âm đạo, đây là một dấu hiệu của thai hỏng (thai trứng rỗng)."
+            },
+            {
+                question: "Trường hợp đã đặt dụng cụ tử cung mà có thai, muốn siêu âm xác định còn DCTC trong tử cung hay không, phải thực hiện trong khoảng thời gian nào để dễ thấy được dụng cụ tử cung?",
+                options: ["Khoảng 5 tuần vô kinh", "Khoảng 12 tuần vô kinh", "Khoảng 16 tuần vô kinh", "Khoảng 20 tuần vô kinh", "Bất cứ thời điểm nào cũng được"],
+                answer: 0,
+                explanation: "Nên siêu âm sớm, khoảng 5 tuần, khi túi thai còn nhỏ. Lúc này, hình ảnh dụng cụ tử cung (vòng tránh thai) sẽ không bị túi thai che khuất, giúp xác định vị trí dễ dàng hơn."
+            },
+            {
+                question: "Những đặc điểm siêu âm sau đây trong đa ối đều đúng, NGOẠI TRỪ:",
+                options: ["Tăng khoảng écho trống trong buồng tử cung", "Thành tử cung mỏng hơn", "Thai nhi tăng chuyển động", "Khoảng écho trống có kích thước đủ chứa thêm một bụng thai nữa", "Các chi của thai nhi khó thấy hơn bình thường"],
+                answer: 4,
+                explanation: "Trong đa ối, do lượng nước ối quá nhiều, các chi của thai nhi thường được quan sát thấy dễ dàng hơn do có không gian rộng rãi để duỗi ra."
+            },
+            {
+                question: "Siêu âm có thể giúp phát hiện loại dị tật nào của thai?",
+                options: ["Vô sọ", "Não nhỏ", "Gai sống chẻ đôi", "Bụng cóc", "Tất cả các câu đều đúng"],
+                answer: 4,
+                explanation: "Siêu âm là công cụ tầm soát và chẩn đoán hình thái học quan trọng, có thể phát hiện được rất nhiều loại dị tật bẩm sinh của thai nhi, bao gồm tất cả các dị tật kể trên."
+            },
+            {
+                question: "Thời điểm có thể phát hiện dị dạng thai sớm nhất qua siêu âm:",
+                options: ["10 tuần đầu", "Tuần 11 - 15", "Tuần 16 - 20", "Tuần 21 - 24", "Sau tuần lễ thứ 24"],
+                answer: 2,
+                explanation: "Thời điểm siêu âm hình thái học quan trọng để tầm soát dị tật là khoảng tuần 18-22. Tuy nhiên, một số dị tật lớn có thể được phát hiện sớm hơn, đặc biệt là vào thời điểm đo độ mờ da gáy (tuần 11-14)."
+            },
+            {
+                question: "Một phụ nữ trễ kinh 1 tháng, sau đó bị rong huyết kéo dài. Siêu âm cho thấy tử cung nhỏ hơn so với tuổi thai, trong lòng tử cung có các phản âm hỗn hợp không đồng nhất, không thấy phôi thai, buồng tử cung không dãn rộng, hai phần phụ không thấy gì bất thường. Chẩn đoán siêu âm được nghĩ đến nhiều nhất là",
+                options: ["Dọa sẩy thai", "Sẩy thai không hoàn toàn", "Sẩy thai hoàn toàn", "Thai trứng", "Thai ngoài tử cung"],
+                answer: 1,
+                explanation: "Hình ảnh lòng tử cung còn sót lại các cấu trúc phản âm hỗn hợp (mô thai, mô nhau) sau một quá trình ra huyết là điển hình của sẩy thai không hoàn toàn."
+            },
+            {
+                question: "Chọn xét nghiệm tin cậy nhất để xác định sự có mặt của hCG:",
+                options: ["Xét nghiệm nước tiểu định lượng hCG bằng phương pháp sinh vật", "Xét nghiệm nước tiểu định lượng hCG bằng phương pháp miễn dịch", "Xét nghiệm máu định lượng hCG bằng phương pháp miễn dịch", "Cả 3 loại xét nghiệm đều có độ tin cậy ngang nhau"],
+                answer: 2,
+                explanation: "Xét nghiệm định lượng β-hCG trong máu là phương pháp nhạy và chính xác nhất, có thể phát hiện thai sớm và theo dõi được động học của nồng độ hCG."
+            },
+            {
+                question: "Để chẩn đoán tuổi thai > 20 tuần dựa vào dấu hiệu nào là chắc chắn nhất, chọn câu đúng:",
+                options: ["Tắt kinh", "Thai máy (+)", "Sờ thấy phần thai", "Nghe thấy tim thai", "Siêu âm thấy cử động thai, tim thai, đo kích thước của thai."],
+                answer: 4,
+                explanation: "Siêu âm là phương pháp khách quan và chính xác nhất, cung cấp các số đo sinh học của thai (đường kính lưỡng đỉnh, chu vi vòng bụng, chiều dài xương đùi) để ước tính tuổi thai và cân nặng."
+            },
+            {
+                question: "Để chẩn đoán tuổi thai > 20 tuần cần làm các xét nghiệm nào:",
+                options: ["Tìm HCG", "Công thức máu, máu chảy, máu đông", "Siêu âm", "Chụp X quang", "Soi ối"],
+                answer: 2,
+                explanation: "Siêu âm là phương pháp chính để theo dõi sự phát triển và xác định tuổi thai ở giai đoạn sau 20 tuần."
+            }
+        ];
+
+
+        const quizContainer = document.getElementById('quiz-container');
+        const submitBtn = document.getElementById('submit-btn');
+        const resultContainer = document.getElementById('result-container');
+        const reviewContainer = document.getElementById('review-container');
+        const retryBtn = document.getElementById('retry-btn');
+        const scoreEl = document.getElementById('score');
+        const feedbackEl = document.getElementById('feedback');
+        const controlsEl = document.getElementById('controls');
+
+        let shuffledQuestions = [];
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function loadQuiz() {
+            shuffledQuestions = [...quizData];
+            shuffleArray(shuffledQuestions);
+
+            quizContainer.innerHTML = '';
+            resultContainer.classList.add('hidden');
+            reviewContainer.innerHTML = '';
+            controlsEl.classList.remove('hidden');
+            quizContainer.classList.remove('hidden');
+
+            shuffledQuestions.forEach((q, index) => {
+                const questionEl = document.createElement('div');
+                questionEl.classList.add('bg-white', 'p-6', 'rounded-xl', 'shadow-lg', 'border', 'border-gray-200');
+                
+                const optionsHtml = q.options.map((option, i) => `
+                    <div class="quiz-option">
+                        <input type="radio" id="q${index}_option${i}" name="question${index}" value="${i}" class="hidden">
+                        <label for="q${index}_option${i}" class="block w-full p-4 my-2 text-left rounded-lg border-2 border-gray-200 cursor-pointer hover:bg-blue-100 hover:border-blue-300">
+                            ${option}
+                        </label>
+                    </div>
+                `).join('');
+
+                questionEl.innerHTML = `
+                    <p class="text-lg font-semibold mb-4">${index + 1}. ${q.question}</p>
+                    <div class="options-container">${optionsHtml}</div>
+                `;
+                quizContainer.appendChild(questionEl);
+            });
+        }
+
+        function submitQuiz() {
+            let score = 0;
+            const userAnswers = [];
+
+            shuffledQuestions.forEach((q, index) => {
+                const selectedOption = document.querySelector(`input[name="question${index}"]:checked`);
+                const answer = selectedOption ? parseInt(selectedOption.value) : -1;
+                userAnswers.push(answer);
+                if (answer === q.answer) {
+                    score++;
+                }
+            });
+
+            displayResults(score, userAnswers);
+        }
+
+        function displayResults(score, userAnswers) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            scoreEl.textContent = `Bạn đã trả lời đúng ${score} trên ${shuffledQuestions.length} câu`;
+            
+            const percentage = (score / shuffledQuestions.length) * 100;
+            if (percentage >= 80) {
+                feedbackEl.textContent = "Kết quả xuất sắc! Bạn đã nắm rất vững kiến thức.";
+            } else if (percentage >= 50) {
+                feedbackEl.textContent = "Khá tốt! Hãy ôn lại một vài chủ đề nữa nhé.";
+            } else {
+                feedbackEl.textContent = "Cần cố gắng hơn! Hãy xem lại các câu trả lời và ôn tập kỹ nhé.";
+            }
+            
+            quizContainer.classList.add('hidden');
+            controlsEl.classList.add('hidden');
+            resultContainer.classList.remove('hidden');
+            
+            displayReview(userAnswers);
+        }
+        
+        function displayReview(userAnswers) {
+            reviewContainer.innerHTML = '';
+             shuffledQuestions.forEach((q, index) => {
+                const userAnswer = userAnswers[index];
+                const questionReviewEl = document.createElement('div');
+                questionReviewEl.classList.add('bg-white', 'p-6', 'rounded-xl', 'shadow-lg', 'border', 'border-gray-200');
+                
+                const optionsHtml = q.options.map((option, i) => {
+                    let classes = 'block w-full p-4 my-2 text-left rounded-lg border-2 border-gray-200';
+                    if (i === q.answer) {
+                        classes += ' correct-answer font-bold';
+                    } else if (i === userAnswer) {
+                        classes += ' wrong-answer';
+                    }
+                    if (i === userAnswer) {
+                         classes += ' selected-user-answer';
+                    }
+
+                    return `<div class="${classes}">${option}</div>`;
+                }).join('');
+
+                let userAnswerText = 'Bạn chưa trả lời câu này.';
+                if(userAnswer !== -1){
+                    userAnswerText = `Lựa chọn của bạn: ${q.options[userAnswer]}`;
+                }
+
+                questionReviewEl.innerHTML = `
+                    <p class="text-lg font-semibold mb-4">${index + 1}. ${q.question}</p>
+                    <div class="options-review">${optionsHtml}</div>
+                    <div class="mt-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                        <p class="font-bold text-blue-800">Giải thích:</p>
+                        <p class="text-blue-700">${q.explanation}</p>
+                    </div>
+                `;
+                reviewContainer.appendChild(questionReviewEl);
+            });
+        }
+
+
+        submitBtn.addEventListener('click', submitQuiz);
+        retryBtn.addEventListener('click', () => {
+             window.scrollTo({ top: 0, behavior: 'smooth' });
+             loadQuiz();
+        });
+
+        // Initial load
+        document.addEventListener('DOMContentLoaded', loadQuiz);
+    </script>
+</body>
+</html>
